@@ -120,25 +120,7 @@ def cleaned_data(records, audit_entries,output_folder):
     
     return cleaned_file_path, audit_file_path
 
-"""if __name__ == "__main__":
 
-    project_folder = Path(__file__).resolve().parent.parent
-
-    input_file = project_folder / "data" / "raw" / "Indian Rainfall Dataset District-wise Daily Measurements.csv"
-
-    records, errors = read_and_validate(input_file)
-
-    print("Total clean records:", len(records))
-    print("Total validation errors:", len(errors))
-
-    if records:
-        print("\nFirst cleaned record:")
-        print(records[0])
-
-    if errors:
-        print("\nFirst few errors:")
-        for error in errors[:5]:
-            print(error)"""
 
 if __name__ == "__main__":
 
