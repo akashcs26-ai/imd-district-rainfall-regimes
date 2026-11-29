@@ -11,12 +11,17 @@ class ClimateRegimeClassifier:
     """
 
     SEASONAL_COLS: List[str] = ["JF", "MAM", "JJAS", "OND"]
-    MONTHLY_COLS: List[str] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN","JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-    MONTH_NUM_MAP: Dict[int, str] = {1: "JAN", 2: "FEB", 3: "MAR", 4: "APR",
+    MONTHLY_COLS: List[str] = [
+        "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+        "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+    ]
+    MONTH_NUM_MAP: Dict[int, str] = {
+        1: "JAN", 2: "FEB", 3: "MAR", 4: "APR",
         5: "MAY", 6: "JUN", 7: "JUL", 8: "AUG",
-        9: "SEP", 10: "OCT", 11: "NOV", 12: "DEC",}
+        9: "SEP", 10: "OCT", 11: "NOV", 12: "DEC",
+    }
 
-    def __init__(self, data_path: str | Path = "data/processed/clean_imd_rainfall_districts.csv") -> None:
+    def __init__(self, data_path: str | Path = "data/processed/cleaned_data.csv") -> None:
         self.data_path = Path(data_path)
         self.df: pd.DataFrame = pd.DataFrame()
         self.summary_stats: Dict[str, float] = {}

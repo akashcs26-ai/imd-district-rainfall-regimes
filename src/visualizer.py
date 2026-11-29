@@ -244,7 +244,7 @@ class RainfallVisualizer:
             legend_title_text="Climate Regime",
         )
 
-        fig.write_html(str(out_path), include_plotlyjs=True)
+        fig.write_html(str(out_path), include_plotlyjs="cdn")
         return out_path
 
     def generate_all(self) -> dict[str, Path]:
