@@ -1,6 +1,7 @@
 import csv 
 import calendar
 import math
+from datetime import datetime
 from pathlib import Path
 
 def get_valid_days(month,year=2022):
@@ -74,19 +75,13 @@ def read_and_validate(file_path):
             for row_number, row in enumerate(reader, start=2):
 
                 if None in row or any(value is None for value in row.values()):
-                    audit_entries.append(
-                        f"Row {row_number}: Corrupted CSV record"
-                    )
+                    audit_entries.append(f"Row {row_number}: Corrupted CSV record")
                     continue
-
                 cleaned_row, errors = validate_row(row)
-
                 clean_records.append(cleaned_row)
 
                 for error in errors:
-                    audit_entries.append(
-                        f"Row {row_number}: {error}"
-                    )
+                    audit_entries.append(f"Row {row_number}: {error}")
 
     except FileNotFoundError:
         raise FileNotFoundError("The input CSV file was not found.")
@@ -100,8 +95,8 @@ def cleaned_data(records, audit_entries,output_folder):
     output_folder = Path(output_folder)
     output_folder.mkdir(parents=True, exist_ok=True)
 
-    cleaned_file_path = output_folder / "cleaned_data.csv"
-    audit_file_path = output_folder / "audit_log.txt"
+    cleaned_file_path = output_folder / "clean_imd_rainfall_districts.csv"
+    audit_file_path = output_folder / "imd_ingestion_audit.log"
 
     with open(cleaned_file_path, "w", newline="", encoding="utf-8") as cleaned_file:
         if records:
@@ -110,13 +105,13 @@ def cleaned_data(records, audit_entries,output_folder):
             writer.writeheader()
             writer.writerows(records)
 
-    with open(audit_file_path,"w",encoding="utf-8") as audit_file:
+    with open(audit_file_path, "w", encoding="utf-8") as audit_file:
+        audit_file.write(f"IMD rainfall ingestion audit - {datetime.now().astimezone().isoformat(timespec='seconds')}\n")
+        audit_file.write(f"Total records retained: {len(records)}\n")
+        audit_file.write(f"Total validation findings: {len(audit_entries)}\n")
+        audit_file.write("\nFINDINGS\n")
         for entry in audit_entries:
             audit_file.write(entry + "\n")
-            audit_file.write("\nSUMMARY\n")
-            audit_file.write("-" * 40 + "\n")
-            audit_file.write(f"Total records processed: {len(records)}\n")
-            audit_file.write(f"Total validation errors: {len(audit_entries)}\n")
     
     return cleaned_file_path, audit_file_path
 
@@ -134,9 +129,7 @@ if __name__ == "__main__":
 
     records, errors = read_and_validate(input_file)
 
-    clean_file, audit_file = cleaned_data(
-        records, errors, output_folder
-    )
+    clean_file, audit_file = cleaned_data(records, errors, output_folder)
 
     print("Data cleaning completed!")
     print("Total records:", len(records))
@@ -167,20 +160,18 @@ if __name__ == "__main__":
 
         reader = csv.DictReader(file,delimiter=";")
         exported_records = list(reader)
+    print("\nEXPORT VERIFICATION")
+    print("--------------------------")
+    print("Records exported:", len(exported_records))
+    print("Columns exported:", len(exported_records[0]))
 
-print("\nEXPORT VERIFICATION")
-print("--------------------------")
-print("Records exported:", len(exported_records))
-print("Columns exported:", len(exported_records[0]))
-
-if len(exported_records) == len(records):
-    print("Record count verification: Passed")
-else:
-    print("Record count verification: Failed")
+    if len(exported_records) == len(records):
+        print("Record count verification: Passed")
+    else:
+        print("Record count verification: Failed")
     february_records = [
     row for row in exported_records
-    if row["month"] == "2"
-]
+    if row["month"] == "2"]
 
     if february_records:
         print("\nFEBRUARY VALIDATION")
@@ -189,3 +180,5 @@ else:
         print("29th day:", repr(february_records[0]["29th"]))
         print("30th day:", repr(february_records[0]["30th"]))
         print("31st day:", repr(february_records[0]["31st"]))
+
+
