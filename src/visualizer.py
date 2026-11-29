@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
 import pandas as pd
+import numpy as np 
 def plot_pareto(df, save_path="reports/figures/q10_pareto.png"):
     top20 = df.groupby(["state", "district"])["Heavy_Rain_Days"].sum().sort_values(ascending=False).head(20)
     cum_pct = top20.cumsum() / top20.sum() * 100
@@ -76,10 +77,13 @@ def plot_violin_tiers(df, save_path="reports/figures/distribution_regimes.png"):
     plt.close()
 def plot_envelope(df, save_path="reports/figures/primary_envelope.png"):
     stats = df.groupby("month")["Monthly_Total"].describe()
+    coef = np.polyfit(stats.index, stats["mean"], 2)
+    trend = np.polyval(coef, stats.index)
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.fill_between(stats.index, stats["25%"], stats["75%"], color="skyblue", alpha=0.4, label="Middle 50% of districts")
     ax.plot(stats.index, stats["50%"], color="navy", marker="o", label="Median")
     ax.plot(stats.index, stats["mean"], color="red", linestyle="--", label="Mean")
+    ax.plot(stats.index, trend, color="green", linewidth=2, label="Regression trend")
     ax.set_xticks(range(1, 13))
     ax.set_xlabel("Month")
     ax.set_ylabel("Monthly rainfall (mm)")
